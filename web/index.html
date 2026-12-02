@@ -143,6 +143,37 @@ footer{font-size:12px;color:var(--muted);display:grid;gap:6px;max-width:100ch}
 #cmpTable td.win{color:var(--accent);font-weight:700}
 .cmp-note{background:var(--warn-bg);color:var(--warn-ink);border-radius:8px;padding:8px 10px;font-size:12.5px}
 [hidden]{display:none!important}
+/* afinidad rojo→verde, íconos de casa y tarjetas */
+.aff{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--aff-bd,var(--line));background:var(--aff-bg,transparent);color:var(--aff-fg,var(--muted));border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.4}
+.aff small{font-weight:600;font-size:11.5px}
+.aff.c small{display:none}
+.aff-legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+.aff-legend i{display:block;width:84px;height:6px;border-radius:3px;background:linear-gradient(90deg,#ef4444 0%,#eab308 40%,#84cc16 65%,#22c55e 100%)}
+.houses{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--accent)}
+.houses b{color:var(--ink);font-variant-numeric:tabular-nums;font-size:13px}
+.hs{display:inline-flex;gap:1px}
+.h1{position:relative;width:16px;height:16px;display:inline-block;opacity:.95}
+.h1 svg{position:absolute;inset:0;width:16px;height:16px}
+.h1 .hf{position:absolute;inset:0}
+.h1 .lo{opacity:.4}
+.listing{border-left-width:4px;border-left-color:var(--aff-bd,var(--line))}
+.lhead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.listing .comuna{font-family:var(--font-d);font-weight:700;font-size:1.02rem;color:var(--ink);line-height:1.2}
+.keyrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:10px}
+.kc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;min-width:0;background:var(--panel)}
+.kc .k{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.kc b{font-size:1rem;font-variant-numeric:tabular-nums}
+.top-card{border-left-width:4px}
+.top-card .sc{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.top-card .keyl{font-size:12px;color:var(--muted)}
+.top-card .nxt{display:flex;justify-content:space-between;align-items:center;gap:8px}
+@media(max-width:560px){
+  body{font-size:13.5px}
+  .aff small{display:none}
+  .lhead .price{font-size:1.15rem}
+  .results{grid-template-columns:minmax(0,1fr)}
+  .keyrow{grid-template-columns:minmax(0,1fr)}
+}
 </style>
 <div class="wrap">
   <div class="tabs" role="group" aria-label="Vista">
@@ -167,6 +198,7 @@ footer{font-size:12px;color:var(--muted);display:grid;gap:6px;max-width:100ch}
       <section class="card" aria-live="polite">
         <div class="help" id="help"></div>
         <p class="tip" id="rescount" style="margin:12px 0 8px"></p>
+        <div class="affleg-slot" style="margin-bottom:8px"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><button id="bCopyRes" class="linkbtn">Copiar resultados con su seguridad</button><span class="small" id="resMsg" aria-live="polite">Para pegar en Excel o enviar a un cliente.</span></div>
         <textarea id="resFallback" hidden readonly rows="6" style="width:100%;font:12px monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;margin-bottom:8px"></textarea>
         <div class="results" id="results"></div>
@@ -179,7 +211,7 @@ footer{font-size:12px;color:var(--muted);display:grid;gap:6px;max-width:100ch}
       <div><h2>Comparar las comunas que más encajan contigo</h2>
       <p class="lead" style="margin-top:4px">Marca qué te importa (0 a 3). Abajo salen las dos comunas con más afinidad con tu perfil y una tabla para compararlas. Es afinidad con lo que elegiste, no un ranking de qué comuna es mejor.</p></div>
       <div id="cmpProfile"></div>
-      <div id="cmpTop" class="cmp-top"></div>
+      <div class="affleg-slot" style="margin-bottom:8px"></div><div id="cmpTop" class="cmp-top"></div>
       <div class="controls" style="margin:0">
         <label>Comparar A<select id="cmpA"></select></label>
         <label>Comparar B<select id="cmpB"></select></label>
@@ -292,6 +324,7 @@ function init(d){
   $("#foot").innerHTML=`<div><b>Fuentes.</b> ${esc(m.calidad_de_vida.fuente)} (2025). ${esc(m.seguridad.fuente)}, corte ${m.seguridad.corte}, año de referencia ${m.seguridad.anio_referencia}. ${esc(m.ofertas.fuente)}, ${m.ofertas.periodo}.</div>
   <div><b>Cómo leerlo.</b> Calidad de vida: % de hogares o personas con la condición descrita, ponderado con factores de expansión; las comunas son representativas, los barrios no. Seguridad: hechos registrados donde ocurrieron, por 10.000 habitantes estimados con la ECV 2025. Ofertas: muestra de ${m.ofertas.n_validas} avisos (${m.ofertas.periodo}), no el mercado completo ni precios de hoy.</div>
   <div><b>Mapa.</b> ${esc(m.mapa.nota)}</div>`;
+  document.querySelectorAll(".affleg-slot").forEach(e=>e.innerHTML=affLegend());
   initSearch(); initCompare(); resize3d(); redraw(); renderFicha();
 }
 function refreshTipos(){
@@ -347,7 +380,9 @@ function draw(){
     const b=c.map(q=>proj(q[0],q[1],0)),t=c.map(q=>proj(q[0],q[1],h));
     [0,1,2,3].map(i=>({i,y:(b[i][2]+b[(i+1)%4][2])/2})).sort((a,c)=>c.y-a.y).forEach(({i})=>{const j=(i+1)%4;x.beginPath();x.moveTo(b[i][0],b[i][1]);x.lineTo(b[j][0],b[j][1]);x.lineTo(t[j][0],t[j][1]);x.lineTo(t[i][0],t[i][1]);x.closePath();x.fillStyle=shade(col.startsWith("#")?"rgb("+hex(col).join(",")+")":col,.6);x.fill()});
     x.beginPath();t.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.fillStyle=col;x.fill();
-    HITO.push({p:o.p,sx:(t[0][0]+t[2][0])/2,sy:(t[0][1]+t[2][1])/2});x.globalAlpha=1});
+    const hs=Math.min(18,8+3.6*Math.sqrt(V.zoom)),tx=(t[0][0]+t[2][0])/2,ty=(t[0][1]+t[2][1])/2;   // casa sobre la columna
+    if(HOUSE_P2D){x.save();x.translate(tx-hs/2,ty-hs+1);x.scale(hs/24,hs/24);x.lineJoin="round";x.lineWidth=3.2;x.strokeStyle="rgba(6,14,19,.92)";x.stroke(HOUSE_P2D);x.fillStyle=col;x.fill(HOUSE_P2D);x.restore()}
+    HITO.push({p:o.p,sx:tx,sy:ty-hs/2,r:Math.max(7,hs/2+2)});x.globalAlpha=1});
 }
 function bindCanvas(){
   const cv=$("#map");let drag=null,moved=0;
@@ -365,7 +400,7 @@ function bindCanvas(){
   cv.addEventListener("contextmenu",e=>e.preventDefault());
 }
 function hitAt(px,py){
-  for(const o of HITO){if(Math.hypot(o.sx-px,o.sy-py)<=7)return{o:o.p}}
+  for(const o of HITO){if(Math.hypot(o.sx-px,o.sy-py)<=(o.r||7))return{o:o.p}}
   const L=HITC.filter(h=>pip([px,py],h.ring)).sort((a,b)=>a.y-b.y);   // el más cercano primero
   const vis=L.find(h=>!h.dim)||L[0];return vis?{c:vis.code}:null}
 function hover(px,py,e){const h=hitAt(px,py),tip=$("#tip");const code=h?(h.c||h.o.comuna):null;
@@ -500,6 +535,28 @@ function initSearch(){
   <div><i style="background:var(--offer)"></i><b>Hechos registrados</b><br>Barra más llena = en esa comuna se registran más hurtos y extorsiones por habitante que en otras zonas (${YR()}). Aquí más lleno no es mejor ni peor por sí solo: en el centro y las zonas comerciales sube porque pasa mucha gente que no vive allí.</div>
   <div><b>Por qué dos barras</b><br>No las sumamos en un solo puntaje porque dicen cosas distintas: una es percepción de los residentes, la otra es lo que se denuncia donde ocurre. Mira las dos y decide según tu perfil.</div>`;
 }
+/* ---------- afinidad (rojo → verde) e íconos de casa ---------- */
+const isDark=()=>{const t=document.documentElement.getAttribute("data-theme");return t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches)};
+const AFF_TIERS=[{min:80,fg:"#15803d",ac:"#22c55e",rgb:"34,197,94",label:"Muy afín"},{min:60,fg:"#4d7c0f",ac:"#84cc16",rgb:"132,204,22",label:"Afín"},{min:40,fg:"#b45309",ac:"#eab308",rgb:"234,179,8",label:"Intermedia"},{min:0,fg:"#b91c1c",ac:"#ef4444",rgb:"239,68,68",label:"Poca afinidad"}];
+/* 80-100 verde · 60-79 lima · 40-59 ámbar · 0-39 rojo. Devuelve colores de texto, borde y fondo suave (en modo oscuro el texto usa el tono vivo para mantener contraste). */
+function getAffinityStyle(pct){
+  if(pct==null||isNaN(pct))return{fg:"var(--muted)",border:"var(--line)",bg:"transparent",label:"Sin dato",pct:null,css:"--aff-fg:var(--muted);--aff-bd:var(--line);--aff-bg:transparent"};
+  const v=Math.max(0,Math.min(100,Math.round(pct))),t=AFF_TIERS.find(t=>v>=t.min),dark=isDark();
+  const fg=dark?t.ac:t.fg,bg=`rgba(${t.rgb},${dark?.2:.12})`;
+  return{fg,border:t.ac,bg,label:t.label,pct:v,css:`--aff-fg:${fg};--aff-bd:${t.ac};--aff-bg:${bg}`}}
+const affBadge=(pct,compact)=>{const s=getAffinityStyle(pct);
+  return pct==null?`<span class="aff" style="${s.css}" title="Muestra insuficiente para calcular la afinidad">sin dato</span>`
+   :`<span class="aff${compact?" c":""}" style="${s.css}" title="Afinidad con tu perfil: ${s.pct} de 100 (${s.label})">${s.pct}<small>/100 · ${s.label}</small></span>`};
+const affLegend=()=>'<div class="aff-legend" role="img" aria-label="Escala de afinidad: de rojo, menor afinidad, a verde, mayor afinidad"><span>Menor afinidad (Rojo)</span><i></i><span>Mayor afinidad (Verde)</span></div>';
+const HOME_PATH="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z";   // ícono Home de Lucide
+const homeSvg=filled=>`<svg viewBox="0 0 24 24" fill="${filled?"currentColor":"none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${HOME_PATH}"/><polyline points="9 22 9 12 15 12 15 22"${filled?' stroke="var(--panel)"':""}/></svg>`;
+const maxOffers=()=>Math.max(1,...D.comunas.map(c=>c.ofertas.total));
+/* hasta 5 casas llenas en proporción a la comuna con más ofertas + el número exacto */
+function houseRow(n){const mx=maxOffers(),f=n<=0?0:Math.max(.25,Math.min(5,n/mx*5));
+  const ic=[0,1,2,3,4].map(i=>{const w=Math.max(0,Math.min(1,f-i));return`<span class="h1"><span class="lo">${homeSvg(false)}</span><span class="hf" style="clip-path:inset(0 ${Math.round((1-w)*100)}% 0 0)">${homeSvg(true)}</span></span>`}).join("");
+  return`<span class="houses" title="${n} ofertas en la comuna. Las casas llenas comparan con la comuna que más tiene (${mx})."><span class="hs">${ic}</span><b>${n} ${n===1?"inmueble":"inmuebles"}</b></span>`}
+const HOUSE_P2D=typeof Path2D!=="undefined"?new Path2D(HOME_PATH):null;
+
 const PRICE={venta:{min:50,max:3000,step:50,value:800,label:"Precio máximo"},arriendo:{min:.5,max:15,step:.5,value:5,label:"Canon mensual máximo"},"*":{min:.5,max:3000,step:.5,value:800,label:"Precio máximo (venta) o canon (arriendo)"}};
 function setPriceSlider(render){const c=PRICE[$("#f_oper").value],s=$("#f_precio");s.min=c.min;s.max=c.max;s.step=c.step;s.value=c.value;$("#l_precio").textContent=c.label;if(render)renderSearch()}
 let LASTRES=[];
@@ -512,11 +569,14 @@ function renderSearch(){
   if(minPerc)L=L.filter(o=>o.perc!=null&&o.perc>=minPerc);
   if(reg)L=L.filter(o=>o.r.ratio<=(reg==="1"?1:2));
   L.sort((a,b)=>ord==="precio"?a.p.valor-b.p.valor:ord==="m2"?a.p.valor_m2-b.p.valor_m2:(b.perc??-1)-(a.perc??-1));
-  const city=D.ciudad.ecv.S03.valor;LASTRES=L;$("#bCopyRes").disabled=!L.length;
+  const city=D.ciudad.ecv.S03.valor,AF=profileScores();LASTRES=L;$("#bCopyRes").disabled=!L.length;
   $("#rescount").textContent=`${L.length} ofertas coinciden${L.length>60?" (se muestran las primeras 60)":""}. Las de la muestra base son del periodo ${OFP()}: no es el mercado completo ni precios de hoy.${L.some(o=>o.p.fuente==="cargada")?" Las marcadas \"cargada\" vienen de tu archivo.":""}`;
   $("#results").innerHTML=L.slice(0,60).map(({p,perc,r})=>{const c=D.byCode[p.comuna];const hi=r.ratio>3;
-    return`<article class="listing"><div class="price">${priceTxt(p)}</div>
-    <div><b>${esc(p.tipo)}</b> · ${esc(p.barrio)} <span class="meta">· ${p.operacion==="arriendo"?"arriendo":"venta"}${p.fuente==="cargada"?" · cargada":""}</span><div class="meta">${fmt(p.area_m2,0)} m² · ${cop(p.valor_m2)} por m²${p.estrato?" · estrato "+p.estrato:""}${p.estado&&p.estado!=="Sin dato"?" · "+esc(p.estado):""}</div><div class="meta">${c.tipo==="Comuna"?"Comuna "+c.codigo+" · ":""}${c.nombre}</div></div>
+    const a=AF[p.comuna],as=getAffinityStyle(a);
+    return`<article class="listing" style="${as.css}"><div class="lhead"><div class="price">${priceTxt(p)}</div>${affBadge(a)}</div>
+    <div class="comuna">${c.tipo==="Comuna"?"Comuna "+c.codigo+" · ":""}${esc(c.nombre)}</div>
+    <div><b>${esc(p.tipo)}</b> · ${esc(p.barrio)} <span class="meta">· ${p.operacion==="arriendo"?"arriendo":"venta"}${p.fuente==="cargada"?" · cargada":""}</span><div class="meta">${fmt(p.area_m2,0)} m² · ${cop(p.valor_m2)} por m²${p.estrato?" · estrato "+p.estrato:""}${p.estado&&p.estado!=="Sin dato"?" · "+esc(p.estado):""}</div></div>
+    ${houseRow(c.ofertas.total)}
     <div class="sbar"><div class="row"><span>Seguridad percibida</span><b>${perc==null?"sin datos suficientes":fmt(perc,0)+" % se sienten seguros"}</b></div>
       <div class="bar" title="Percepción de los hogares de la comuna"><i style="width:${perc||0}%"></i><u style="left:${city}%"></u></div></div>
     <div class="sbar reg"><div class="row"><span>Hechos registrados</span><b>${fmt(r.t,0)} por 10.000 hab.</b></div>
@@ -558,8 +618,9 @@ function renderCompare(keep){
   if(!any){$("#cmpTop").innerHTML='<p class="empty">Sube al menos un tema a 1 o más para ver qué comunas encajan.</p>'}
   else{
     const near=ranked.length>2&&(ranked[0].v-ranked[1].v<5||ranked[1].v-ranked[2].v<3);
-    $("#cmpTop").innerHTML=ranked.slice(0,2).map((r,i)=>{const c=D.byCode[r.code];return`<div class="top-card ${i?"":"t1"}"><span class="rank">${i?"Segunda":"Primera"} en afinidad</span><b style="font-family:var(--font-d);font-size:1.1rem">${c.tipo==="Comuna"?"Comuna "+c.codigo+" · ":""}${esc(c.nombre)}</b><span class="sc">${fmt(r.v,0)}<small style="font-size:.8rem;color:var(--muted);font-weight:500"> / 100</small></span><button data-go="${r.code}" style="align-self:flex-start">Ver en el mapa</button></div>`}).join("")
-     +`<div class="top-card"><span class="rank">Siguientes</span>${ranked.slice(2,5).map(r=>`<span>${esc(D.byCode[r.code].nombre)} <b>${fmt(r.v,0)}</b></span>`).join("")}${near?'<span class="cmp-note">Las diferencias entre las primeras son pequeñas: tómalas como empate técnico y mira la tabla.</span>':""}</div>`;
+    $("#cmpTop").innerHTML=ranked.slice(0,2).map((r,i)=>{const c=D.byCode[r.code],as=getAffinityStyle(r.v),pc=percOf(r.code),rg=regInfo(r.code);
+      return`<div class="top-card ${i?"":"t1"}" style="${as.css};border-color:var(--aff-bd)"><span class="rank">${i?"Segunda":"Primera"} en afinidad</span><b style="font-family:var(--font-d);font-size:1.15rem">${c.tipo==="Comuna"?"Comuna "+c.codigo+" · ":""}${esc(c.nombre)}</b><span class="sc"><span style="color:var(--aff-fg);font-family:var(--font-d);font-size:1.7rem;font-weight:700">${fmt(r.v,0)}<small style="font-size:.8rem;font-weight:500"> / 100</small></span><span class="aff" style="${as.css}">${as.label}</span></span><span class="keyl">Seguridad: ${pc==null?"sin dato":fmt(pc,0)+" % se sienten seguros"} · ${fmt(rg.t,0)} hechos por 10.000 hab.</span>${houseRow(c.ofertas.total)}<button data-go="${r.code}" style="align-self:flex-start;margin-top:4px">Ver en el mapa</button></div>`}).join("")
+     +`<div class="top-card"><span class="rank">Siguientes</span>${ranked.slice(2,5).map(r=>`<span class="nxt"><span>${esc(D.byCode[r.code].nombre)}</span>${affBadge(r.v,true)}</span>`).join("")}${near?'<span class="cmp-note">Las diferencias entre las primeras son pequeñas: tómalas como empate técnico y mira la tabla.</span>':""}</div>`;
     document.querySelectorAll("#cmpTop [data-go]").forEach(b=>b.onclick=()=>{SEL=+b.dataset.go;setView("map");$("#layer").value="perfil";redraw();renderFicha();scrollTo({top:0,behavior:"smooth"})});
   }
   if(!CMPSEL.touched&&ranked.length>=2){CMPSEL.a=ranked[0].code;CMPSEL.b=ranked[1].code;$("#cmpA").value=CMPSEL.a;$("#cmpB").value=CMPSEL.b}
@@ -630,9 +691,15 @@ function renderFicha(){
   const o=c.ofertas;const fp2=(x,l)=>x&&x.valor_m2_mediana?`<div class="kpi"><b>${cop(x.valor_m2_mediana)}</b><span>${l} · mediana por m² · ${x.n} ofertas · valor mediano ${copM(x.valor_mediano)} · ${fmt(x.area_mediana_m2,0)} m²</span></div>`:`<div class="kpi"><b>—</b><span>${l}: ${x?x.n:0} ofertas, sin estadística (mínimo 10)</span></div>`;
   const pts=D.ofertas_puntos.filter(p=>p.comuna===SEL&&($("#ooper").value==="*"||p.operacion===$("#ooper").value)&&($("#otipo").value===""||$("#otipo").value==="*"||p.tipo===$("#otipo").value)).sort((a,b)=>a.valor_m2-b.valor_m2);
   const barrios=Object.entries(pts.reduce((a,p)=>(a[p.barrio]=(a[p.barrio]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([b,n])=>`${b} (${n})`).join(", ");
+  const AFV=profileScores()[c.codigo],PCV=percOf(c.codigo);
   F.innerHTML=`
   <div><h2>${c.tipo==="Comuna"?"Comuna "+c.codigo+" · ":""}${c.nombre}</h2>
-  <p class="small" style="margin:4px 0 0">${fmt(c.estimado.personas,0)} habitantes y ${fmt(c.estimado.hogares,0)} hogares estimados · muestra ECV: ${sm.hogares} hogares, ${sm.personas} personas</p></div>
+  <p class="small" style="margin:4px 0 0">${fmt(c.estimado.personas,0)} habitantes y ${fmt(c.estimado.hogares,0)} hogares estimados · muestra ECV: ${sm.hogares} hogares, ${sm.personas} personas</p>
+  <div class="keyrow">
+    <div class="kc"><span class="k">Calidad de vida (ECV 2025)</span>${affBadge(AFV)}<span class="small">Afinidad con tu perfil</span></div>
+    <div class="kc"><span class="k">Seguridad</span><b>${PCV==null?"sin dato":fmt(PCV,0)+" % se sienten seguros"}</b><span class="small">${fmt(s.tasa_total_x10mil,0)} hechos registrados por 10.000 hab. (${YR()})</span></div>
+    <div class="kc"><span class="k">Inmuebles disponibles</span>${houseRow(o.total)}<span class="small">${o.venta||0} en venta${o.arriendo_n?" · "+o.arriendo_n+" en arriendo":""}</span></div>
+  </div>${affLegend()}</div>
   ${small?'<div class="note">Muestra muy pequeña en la ECV para esta zona: sus cifras son orientativas y no entran al cálculo de afinidad.</div>':""}
   <div class="sec"><h3>1 · Cómo se vive</h3>
     <div><div class="small" style="margin-bottom:4px">Destaca frente a la ciudad</div><div class="tags">${tagList(c.destaca_en,"up")}</div></div>
@@ -646,7 +713,7 @@ function renderFicha(){
     <div class="scroll"><table><thead><tr><th>Delito</th><th class="n">Casos</th><th class="n">x 10.000 hab.</th><th class="n">Ciudad</th><th>${YR()-5}-${YR()}</th></tr></thead><tbody>${segRows}</tbody></table></div>
     <div class="note">${s.tasa_total_x10mil>3*D.ciudad.seguridad._total.tasa_x10mil?"Esta zona recibe mucha población flotante (trabajo, comercio, turismo): la tasa por residente sobreestima lo que vive quien reside aquí. ":""}Son denuncias y registros, no el delito real, y se cuentan donde ocurrieron. Úsalo junto a la percepción de quienes viven en la comuna.</div></div>
   <div class="sec"><h3>3 · Ofertas de vivienda (muestra 2022)</h3>
-    <div class="kpis"><div class="kpi"><b>${o.total}</b><span>ofertas válidas en la muestra</span></div>${fp2(o.apartamento,"Apartamentos en venta")}${fp2(o.casa,"Casas en venta")}${o.arriendo_n?(o.arriendo&&o.arriendo.canon_mediano?`<div class="kpi"><b>${cop(o.arriendo.canon_mediano)} /mes</b><span>Apartamentos en arriendo · canon mediano · ${o.arriendo.n} ofertas · ${cop(o.arriendo.valor_m2_mediana)} por m²</span></div>`:`<div class="kpi"><b>${o.arriendo_n}</b><span>ofertas en arriendo (menos de 10 apartamentos: sin mediana)</span></div>`):""}</div>
+    <div class="kpis"><div class="kpi">${houseRow(o.total)}<span>ofertas válidas en la muestra</span></div>${fp2(o.apartamento,"Apartamentos en venta")}${fp2(o.casa,"Casas en venta")}${o.arriendo_n?(o.arriendo&&o.arriendo.canon_mediano?`<div class="kpi"><b>${cop(o.arriendo.canon_mediano)} /mes</b><span>Apartamentos en arriendo · canon mediano · ${o.arriendo.n} ofertas · ${cop(o.arriendo.valor_m2_mediana)} por m²</span></div>`:`<div class="kpi"><b>${o.arriendo_n}</b><span>ofertas en arriendo (menos de 10 apartamentos: sin mediana)</span></div>`):""}</div>
     ${o.total?`<p class="small">Venta: ${o.venta}${o.arriendo_n?" · Arriendo: "+o.arriendo_n:""}<br>${Object.entries(o.por_tipo).map(([k,v])=>k+": "+v).join(" · ")}${barrios?"<br>Barrios con más ofertas en el mapa: "+barrios:""}</p>`:'<p class="empty">No hay ofertas de esta zona en la muestra.</p>'}
     <div id="offer-detail"><p class="tip">Toca una columna (naranja venta, violeta arriendo, verde cargada por ti) para ver la oferta.</p></div>
     <p class="tip">Ofertas del periodo ${OFP()}; no es el mercado completo ni precios actuales.</p></div>`;
