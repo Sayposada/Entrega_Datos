@@ -1,0 +1,77 @@
+{
+  "anio_referencia_seguridad": "auto",
+  "fuentes": [
+    {
+      "id": "ecv_2025",
+      "nombre": "Encuesta de Calidad de Vida 2025",
+      "tipo": "calidad_de_vida",
+      "url": "https://www.medellin.gov.co/es/wp-content/uploads/2022/08/ECV_2025.xlsx",
+      "licencia": "Datos abiertos de la Alcaldía de Medellín (verificar la licencia vigente en MEData antes de publicar)",
+      "cumplimiento": "abierta",
+      "archivos": [
+        "data/raw/ecv/ECV_2025.xlsx",
+        "data/raw/ecv/Diccionario-de-Datos-2025.xlsx"
+      ]
+    },
+    {
+      "id": "medata_hurtos",
+      "nombre": "Hurtos y extorsión (MEData)",
+      "tipo": "seguridad",
+      "url": "https://medata.app.medellin.gov.co/",
+      "licencia": "Datos abiertos de la Alcaldía de Medellín (verificar licencia por conjunto de datos)",
+      "cumplimiento": "abierta",
+      "archivos": {
+        "persona": "data/raw/seguridad/hurto_a_persona.csv",
+        "moto": "data/raw/seguridad/hurto_de_moto.csv",
+        "carro": "data/raw/seguridad/hurto_de_carro.csv",
+        "residencia": "data/raw/seguridad/hurto_a_residencia.csv",
+        "comercio": "data/raw/seguridad/hurto_a_establecimiento_comercial.csv",
+        "extorsion": "data/raw/seguridad/extorsion.csv"
+      }
+    },
+    {
+      "id": "oime_ofertas",
+      "nombre": "Ofertas de venta, Observatorio Inmobiliario de Medellín (capas My Maps / KML)",
+      "tipo": "ofertas",
+      "url": "https://www.medellin.gov.co/es/secretaria-gestion-y-control-territorial/oime/",
+      "licencia": "POR CONFIRMAR con la Secretaría de Gestión y Control Territorial",
+      "cumplimiento": "permiso_requerido",
+      "adaptador": "kml_oime",
+      "archivos": [
+        "data/raw/ofertas/*.kml"
+      ]
+    },
+    {
+      "id": "csv_ofertas",
+      "nombre": "Ofertas en CSV (aporte de aliados o carga manual)",
+      "tipo": "ofertas",
+      "licencia": "La define quien aporta el archivo",
+      "cumplimiento": "permiso_requerido",
+      "adaptador": "csv_generico",
+      "archivos": [
+        "data/raw/ofertas/*.csv"
+      ]
+    },
+    {
+      "id": "inmobiliarias_docs",
+      "nombre": "Ofertas aportadas por inmobiliarias (documentos o bases propias, extraídas con pipeline.extract_docs)",
+      "tipo": "ofertas",
+      "licencia": "La define la inmobiliaria que aporta el archivo; debe autorizar su uso y publicación",
+      "cumplimiento": "permiso_requerido",
+      "adaptador": "json_extractor",
+      "archivos": [
+        "data/raw/ofertas/extraidas/*.json"
+      ]
+    },
+    {
+      "id": "feed_licenciado",
+      "nombre": "Feed de ofertas con convenio (portal inmobiliario, API oficial)",
+      "tipo": "ofertas",
+      "licencia": "Según convenio",
+      "cumplimiento": "permiso_requerido",
+      "adaptador": "feed_licenciado",
+      "habilitada": false,
+      "nota": "Sin implementar. Ver docs/FUENTES.md: Airbnb y los portales de venta prohíben la extracción automatizada sin autorización."
+    }
+  ]
+}

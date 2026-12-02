@@ -1,0 +1,9 @@
+Referencia,Tipo de inmueble,Negocio,Barrio,Dirección,Área (m²),Precio,Habitaciones,Observaciones,Contacto
+EJ-001,Apartamento,Arriendo,Laureles,Cra 74 # 39-20,68,3200000,3,Balcón y parqueadero. Llamar al 3001234567,Ana Ficticia
+EJ-002,Apartamento,Arriendo,Castilla,Cl 94 # 68-10,55,1650000,2,Cerca al metro,Ana Ficticia
+EJ-003,Apartamento,Venta,Robledo,Cl 80 # 90-15,62,285000000,3,Piso 4 con ascensor,Pedro Ficticio
+EJ-004,Casa,Venta,Manrique Central,Cra 45 # 70-12,110,360000000,4,Dos niveles. correo@ejemplo.com,Pedro Ficticio
+EJ-005,Apartamento,Arriendo,El Poblado,Cl 10 # 35-40,85,4800000,2,Amoblado,Ana Ficticia
+EJ-006,Apartamento,Venta,Belén,Cl 30A # 80-50,72,330000000,3,Remodelado,Pedro Ficticio
+EJ-007,Apartaestudio,Arriendo,Barrio Inventado,Cl 1 # 1-1,30,1100000,1,Barrio que no existe en la base,Ana Ficticia
+EJ-008,Apartamento,Arriendo,Aranjuez,Cra 52 # 92-20,58,1500000,2,Sin parqueadero,Ana Ficticia

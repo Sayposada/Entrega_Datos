@@ -1,0 +1,11 @@
+pandas>=2.0
+numpy
+openpyxl
+scipy
+scikit-image
+opencv-python-headless
+# Solo para leer PDF / páginas web / texto con IA (pipeline.extract_docs). CSV y XLSX no los necesitan.
+pypdf
+beautifulsoup4
+requests
+google-genai

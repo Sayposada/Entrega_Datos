@@ -1,0 +1,17 @@
+# PLANTILLA (no probada): actualización programada. Requiere definir de dónde salen los archivos de entrada
+# (carpeta compartida de la Alcaldía, bucket, etc.) y revisar permisos de cada fuente antes de activarla.
+name: actualizar-datos
+on:
+  schedule: [{cron: "0 11 * * 1"}]   # lunes 6:00 a. m. hora de Colombia
+  workflow_dispatch:
+jobs:
+  refrescar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      # - run: ./scripts/descargar_fuentes_autorizadas.sh   # <- a definir con la Alcaldía (solo fuentes con permiso)
+      - run: python -m pipeline.refresh --solo ofertas && python -m pipeline.refresh --solo calidad && python -m pipeline.refresh --solo sitio
+      - run: python -m unittest discover -s tests
